@@ -1,0 +1,10 @@
+{
+  "name": "amazfit-balance-terra-orbit",
+  "version": "1.0.0",
+  "description": "Animated Deep Space & Rotating Planet Earth watch face for Amazfit Balance (480x480, Zepp OS 3.0)",
+  "scripts": {
+    "assets": "python3 tools/generate_assets.py",
+    "build": "zeus build --target \"Amazfit Balance\"",
+    "preview": "zeus preview --target \"Amazfit Balance\""
+  }
+}

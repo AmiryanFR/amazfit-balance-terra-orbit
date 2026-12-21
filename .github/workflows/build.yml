@@ -1,0 +1,57 @@
+name: Build Terra Orbit Watch Face
+
+on:
+  push:
+    branches: [ main, build-watchface ]
+    paths-ignore:
+      - 'dist/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Zeus CLI
+        run: npm install -g @zeppos/zeus-cli
+
+      - name: Build Amazfit Balance watch face
+        run: |
+          zeus --version
+          zeus build --target "Amazfit Balance" </dev/null
+          ls -la dist/
+
+      - name: Extract compiled .zpk from .zab
+        run: |
+          set -e
+          ZAB_FILE=$(find dist -maxdepth 1 -name '*.zab' | head -n 1)
+          mkdir -p /tmp/zab_unpack
+          unzip -o "$ZAB_FILE" -d /tmp/zab_unpack
+          ZPK_FILE=$(find /tmp/zab_unpack -name '*.zpk' | head -n 1)
+          cp "$ZPK_FILE" dist/terra-orbit.zpk
+          cp "$ZAB_FILE" dist/terra-orbit.zab
+          ls -lh dist/terra-orbit.zpk dist/terra-orbit.zab
+
+      - name: Generate Zepp Developer Mode QR code
+        run: |
+          ZPK_URL="zpkd1://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/dist/terra-orbit.zpk"
+          echo "QR Payload: $ZPK_URL"
+          npx --yes qrcode -o dist/terra-orbit-qr.png -w 440 -m 4 --error-correction-level M "$ZPK_URL"
+
+      - name: Commit compiled .zpk, .zab and QR code
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dist/terra-orbit.zpk dist/terra-orbit.zab dist/terra-orbit-qr.png
+          git diff --staged --quiet || git commit -m "Build compiled terra-orbit.zpk and QR code [skip ci]"
+          git push
