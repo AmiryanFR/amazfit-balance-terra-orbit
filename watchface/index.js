@@ -37,8 +37,8 @@ WatchFace({
       center_x: 240,
       center_y: 240,
       radius: 223,
-      start_angle: -144,
-      end_angle: -36,
+      start_angle: -142,
+      end_angle: -38,
       color: 0x00e676,
       line_width: 6,
       corner_flag: 1,
@@ -51,8 +51,8 @@ WatchFace({
       center_x: 240,
       center_y: 240,
       radius: 223,
-      start_angle: 144,
-      end_angle: 36,
+      start_angle: 142,
+      end_angle: 38,
       color: 0x44e0ff,
       line_width: 6,
       corner_flag: 1,
@@ -60,18 +60,19 @@ WatchFace({
       show_level: NORMAL
     });
 
-    // 4. Centerpiece: Large 256x256 Photorealistic Rotating Earth (36 frames @ 4 FPS = 9s/rev)
+    // 4. Centerpiece: Max-size 320x320 Photorealistic Rotating Earth (250px sphere) + Larger 3D Moon
+    //    48 seamless frames @ 3 FPS = 16.0 seconds per full 360-degree rotation
     this.earthAnim = createWidget(widget.IMG_ANIM, {
       anim_path: 'anim',
       anim_prefix: 'earth',
       anim_ext: 'png',
-      anim_fps: 4,
-      anim_size: 36,
+      anim_fps: 3,
+      anim_size: 48,
       repeat_count: 0,
       anim_repeat: true,
       anim_status: anim_status.START,
-      x: 112,
-      y: 112,
+      x: 80,
+      y: 80,
       show_level: NORMAL
     });
 
@@ -85,10 +86,10 @@ WatchFace({
       }
     });
 
-    // 5. Top Row: Weekday + Date + Weather Icon + Temperature
+    // 5. Top Row: Weekday + Date + Weather Icon + Temperature (y=32)
     createWidget(widget.IMG_WEEK, {
-      x: 144,
-      y: 36,
+      x: 148,
+      y: 32,
       week_en: WEEK_IMAGES,
       week_tc: WEEK_IMAGES,
       week_sc: WEEK_IMAGES,
@@ -96,8 +97,8 @@ WatchFace({
     });
 
     createWidget(widget.IMG_DATE, {
-      day_startX: 200,
-      day_startY: 36,
+      day_startX: 202,
+      day_startY: 32,
       day_en_array: NUM_WHITE,
       day_sc_array: NUM_WHITE,
       day_tc_array: NUM_WHITE,
@@ -108,8 +109,8 @@ WatchFace({
       day_unit_en: 'sym_w_dot.png',
       day_unit_sc: 'sym_w_dot.png',
       day_unit_tc: 'sym_w_dot.png',
-      month_startX: 232,
-      month_startY: 36,
+      month_startX: 234,
+      month_startY: 32,
       month_en_array: NUM_WHITE,
       month_sc_array: NUM_WHITE,
       month_tc_array: NUM_WHITE,
@@ -122,7 +123,7 @@ WatchFace({
 
     createWidget(widget.IMG_LEVEL, {
       x: 268,
-      y: 34,
+      y: 31,
       image_array: WEATHER_IMAGES,
       image_length: WEATHER_IMAGES.length,
       type: data_type.WEATHER_CURRENT,
@@ -130,8 +131,8 @@ WatchFace({
     });
 
     createWidget(widget.TEXT_IMG, {
-      x: 296,
-      y: 36,
+      x: 294,
+      y: 32,
       w: 60,
       h: 20,
       font_array: NUM_WHITE,
@@ -145,18 +146,18 @@ WatchFace({
       show_level: NORMAL
     });
 
-    // 6. Hero Digital Time (HH:MM) floating cleanly above Earth
+    // 6. Hero Digital Time (HH:MM) cleanly above Earth (y=56..108)
     createWidget(widget.IMG_TIME, {
       hour_zero: 1,
-      hour_startX: 158,
-      hour_startY: 60,
+      hour_startX: 162,
+      hour_startY: 56,
       hour_array: HOUR_DIGITS,
       hour_space: 0,
       hour_align: align.LEFT,
 
       minute_zero: 1,
       minute_startX: 250,
-      minute_startY: 60,
+      minute_startY: 56,
       minute_array: MIN_DIGITS,
       minute_space: 0,
       minute_align: align.LEFT,
@@ -166,26 +167,26 @@ WatchFace({
 
     createWidget(widget.IMG, {
       x: 232,
-      y: 60,
+      y: 56,
       w: 16,
-      h: 54,
+      h: 52,
       src: 'time_colon.png',
       show_level: NORMAL
     });
 
-    // 7. Bottom Telemetry Bar: Heart Rate (Left), Steps (Center), Battery (Right)
+    // 7. Bottom Telemetry Bar cleanly below Earth (y=374..418)
     createWidget(widget.IMG, {
-      x: 141,
-      y: 366,
-      w: 22,
-      h: 22,
+      x: 146,
+      y: 374,
+      w: 20,
+      h: 20,
       src: 'icon_hr.png',
       show_level: NORMAL
     });
 
     createWidget(widget.TEXT_IMG, {
-      x: 112,
-      y: 392,
+      x: 116,
+      y: 398,
       w: 80,
       h: 20,
       font_array: NUM_WHITE,
@@ -197,17 +198,17 @@ WatchFace({
     });
 
     createWidget(widget.IMG, {
-      x: 229,
-      y: 366,
-      w: 22,
-      h: 22,
+      x: 230,
+      y: 374,
+      w: 20,
+      h: 20,
       src: 'icon_steps.png',
       show_level: NORMAL
     });
 
     createWidget(widget.TEXT_IMG, {
       x: 190,
-      y: 392,
+      y: 398,
       w: 100,
       h: 20,
       font_array: NUM_WHITE,
@@ -218,17 +219,17 @@ WatchFace({
     });
 
     createWidget(widget.IMG, {
-      x: 317,
-      y: 366,
-      w: 22,
-      h: 22,
+      x: 314,
+      y: 374,
+      w: 20,
+      h: 20,
       src: 'icon_batt.png',
       show_level: NORMAL
     });
 
     createWidget(widget.TEXT_IMG, {
-      x: 288,
-      y: 392,
+      x: 284,
+      y: 398,
       w: 80,
       h: 20,
       font_array: NUM_WHITE,
@@ -245,28 +246,27 @@ WatchFace({
   buildAOD() {
     const AOD = show_level.ONLY_AOD;
 
-    // Larger crescent + wireframe Earth at center (240, 240)
+    // Matching 250px crescent + wireframe Earth at center (240, 240)
     createWidget(widget.IMG, {
-      x: 112,
-      y: 112,
-      w: 256,
-      h: 256,
+      x: 80,
+      y: 80,
+      w: 320,
+      h: 320,
       src: 'aod_earth.png',
       show_level: AOD
     });
 
-    // Hollow outline HH:MM above Earth
     createWidget(widget.IMG_TIME, {
       hour_zero: 1,
-      hour_startX: 158,
-      hour_startY: 60,
+      hour_startX: 162,
+      hour_startY: 56,
       hour_array: AOD_HOUR_DIGITS,
       hour_space: 0,
       hour_align: align.LEFT,
 
       minute_zero: 1,
       minute_startX: 250,
-      minute_startY: 60,
+      minute_startY: 56,
       minute_array: AOD_MIN_DIGITS,
       minute_space: 0,
       minute_align: align.LEFT,
@@ -276,17 +276,16 @@ WatchFace({
 
     createWidget(widget.IMG, {
       x: 232,
-      y: 60,
+      y: 56,
       w: 16,
-      h: 54,
+      h: 52,
       src: 'aod_colon.png',
       show_level: AOD
     });
 
-    // Minimal AOD Date & Battery
     createWidget(widget.IMG_DATE, {
       day_startX: 212,
-      day_startY: 378,
+      day_startY: 384,
       day_en_array: NUM_AOD,
       day_sc_array: NUM_AOD,
       day_tc_array: NUM_AOD,
@@ -298,7 +297,7 @@ WatchFace({
       day_unit_sc: 'sym_aod_dot.png',
       day_unit_tc: 'sym_aod_dot.png',
       month_startX: 242,
-      month_startY: 378,
+      month_startY: 384,
       month_en_array: NUM_AOD,
       month_sc_array: NUM_AOD,
       month_tc_array: NUM_AOD,
@@ -311,7 +310,7 @@ WatchFace({
 
     createWidget(widget.TEXT_IMG, {
       x: 190,
-      y: 404,
+      y: 408,
       w: 100,
       h: 18,
       font_array: NUM_AOD,

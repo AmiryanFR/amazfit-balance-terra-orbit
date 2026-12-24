@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-Asset Generator v2.0 for Amazfit Balance (480x480) Animated Space Watch Face: "TERRA ORBIT"
-- Larger centerpiece: 256x256px (r=106px) photorealistic rotating Planet Earth centered at (240, 240)
-- Slower, majestic rotation: 36 seamless frames at 4 FPS (9.0s per full 360-degree turn)
-- Realistic multi-point world geography (Mediterranean, Red Sea, Persian Gulf, Black/Caspian seas,
-  India, Italy, Scandinavia, Great Lakes, islands), 4-octave fBm coastlines & relief bump-mapping
-- Swirling cyclonic clouds with 3D drop shadows on Earth's surface
-- Physical Rayleigh blue atmospheric limb scattering + golden twilight terminator + night city lights
-- Tiny 3D-shaded crescent Moon orbiting smoothly around Earth
-- Low-power (<10% OPR) crescent-wireframe Earth AOD mode
+Asset Generator v3.0 for Amazfit Balance (480x480) Animated Space Watch Face: "TERRA ORBIT"
+- Maximum-size centerpiece: 320x320px sprite with r=125px (250px diameter!) photorealistic Earth
+  centered at (240, 240), filling the exact space between the top clock and bottom telemetry rows
+  without colliding with any informational row.
+- Slower, ultra-smooth rotation: 48 seamless frames @ 3 FPS (16.0 seconds per full 360-degree turn).
+- Proportionally larger, realistic 3D-shaded Moon (r=10.5..13.5px) with lunar maria & craters
+  orbiting smoothly around Earth.
+- Low-power (<10% OPR) matching 250px crescent-wireframe Earth AOD mode.
 """
 
 import math
@@ -54,14 +53,7 @@ def draw_rounded_arc(draw, cx, cy, r, width, start_deg, end_deg, color):
 
 
 def build_earth_textures(tex_w=540, tex_h=270):
-    """
-    Build high-resolution equirectangular Earth maps:
-    - Detailed world geography (land + inland seas carved out)
-    - Multi-octave fBm coastline detail + mountain elevation map for bump shading
-    - Realistic Blue Marble biome palette (rainforest, steppe, desert, alpine snow, coastal shelves)
-    - Multi-scale cyclonic cloud layer + cloud shadow offset
-    - Realistic night-side city light clusters
-    """
+    """Build high-resolution equirectangular Earth maps with realistic geography & biomes."""
     land_img = Image.new("L", (tex_w, tex_h), 0)
     ld = ImageDraw.Draw(land_img)
 
@@ -69,7 +61,6 @@ def build_earth_textures(tex_w=540, tex_h=270):
         pts = [((lon + 180.0) / 360.0 * tex_w, (90.0 - lat) / 180.0 * tex_h) for lon, lat in coords]
         ld.polygon(pts, fill=fill)
 
-    # --- CONTINENTS (higher detail) ---
     # North America
     poly([
         (-168, 65), (-160, 71), (-135, 70), (-110, 70), (-92, 68), (-82, 63), (-94, 59),
@@ -79,14 +70,11 @@ def build_earth_textures(tex_w=540, tex_h=270):
         (-85, 11), (-92, 15), (-105, 19), (-110, 24), (-114, 31), (-112, 23), (-117, 32),
         (-123, 38), (-125, 48), (-132, 55), (-142, 60), (-154, 58), (-162, 56)
     ])
-    # Cuba & Caribbean
     poly([(-85, 22), (-79, 23), (-74, 20), (-77, 19), (-82, 21)])
     poly([(-74, 19), (-68, 18), (-69, 17), (-73, 18)])
-    # Greenland & Arctic islands
     poly([(-54, 60), (-42, 60), (-32, 68), (-18, 76), (-22, 82), (-46, 83), (-62, 78), (-56, 70)])
     poly([(-82, 64), (-70, 62), (-64, 68), (-78, 73), (-86, 70)])
     poly([(-118, 70), (-102, 70), (-104, 74), (-116, 74)])
-    # Iceland
     poly([(-24, 64), (-14, 64), (-14, 66), (-23, 66)])
     # South America
     poly([
@@ -103,7 +91,6 @@ def build_earth_textures(tex_w=540, tex_h=270):
         (25, 65), (21, 60), (28, 60), (22, 57), (18, 54), (10, 54), (8, 57), (8, 54),
         (3, 51), (-4, 48), (-2, 43), (-9, 43)
     ])
-    # UK & Ireland
     poly([(-6, 50), (1, 51), (1, 53), (-2, 56), (-5, 58), (-6, 55), (-3, 52)])
     poly([(-10, 52), (-6, 52), (-6, 55), (-9, 55)])
     # Africa
@@ -113,9 +100,8 @@ def build_earth_textures(tex_w=540, tex_h=270):
         (40, -11), (40, -17), (35, -25), (28, -33), (18, -34), (15, -26), (12, -16),
         (12, -6), (9, 4), (2, 6), (-8, 5), (-15, 11)
     ])
-    # Madagascar
     poly([(44, -25), (47, -25), (50, -13), (48, -12), (44, -19)])
-    # Asia + Middle East + India + SE Asia
+    # Asia
     poly([
         (26, 40), (36, 36), (36, 31), (35, 29), (43, 13), (53, 16), (59, 22), (56, 26),
         (50, 29), (56, 27), (66, 25), (70, 22), (73, 18), (77, 8), (80, 12), (86, 20),
@@ -126,19 +112,17 @@ def build_earth_textures(tex_w=540, tex_h=270):
         (178, 66), (160, 70), (135, 72), (105, 76), (82, 72), (68, 70), (60, 68),
         (56, 54), (48, 46), (40, 43), (36, 41)
     ])
-    # Carve Black Sea & Caspian Sea for authentic Eurasia look!
     poly([(28, 42), (34, 41), (41, 41), (41, 44), (36, 45), (30, 46)], fill=0)  # Black Sea
     poly([(48, 37), (53, 37), (54, 42), (51, 46), (48, 45), (49, 41)], fill=0)  # Caspian Sea
-    # Sri Lanka, Japan, Taiwan, Philippines, Indonesia, Borneo, New Guinea
     poly([(80, 6), (82, 7), (81, 10), (79, 8)])
     poly([(130, 31), (133, 33), (137, 35), (141, 38), (141, 41), (145, 44), (142, 45), (139, 41), (135, 36), (130, 33)])
     poly([(120, 22), (122, 25), (121, 25), (120, 23)])
     poly([(120, 14), (123, 18), (122, 12), (126, 7), (123, 6), (120, 11)])
-    poly([(95, 5), (102, 0), (106, -6), (104, -6), (98, 1)])  # Sumatra
-    poly([(106, -6), (114, -8), (114, -7), (106, -6)])        # Java
-    poly([(109, 1), (116, 6), (119, 1), (116, -3), (111, -3)]) # Borneo
-    poly([(131, -2), (141, -3), (150, -10), (146, -9), (138, -6), (133, -4)])  # New Guinea
-    # Australia & Tasmania & New Zealand
+    poly([(95, 5), (102, 0), (106, -6), (104, -6), (98, 1)])
+    poly([(106, -6), (114, -8), (114, -7), (106, -6)])
+    poly([(109, 1), (116, 6), (119, 1), (116, -3), (111, -3)])
+    poly([(131, -2), (141, -3), (150, -10), (146, -9), (138, -6), (133, -4)])
+    # Australia & New Zealand
     poly([
         (114, -22), (122, -18), (130, -12), (136, -12), (137, -15), (141, -16), (143, -11),
         (146, -18), (153, -26), (151, -35), (146, -38), (138, -35), (131, -32), (122, -34),
@@ -152,11 +136,9 @@ def build_earth_textures(tex_w=540, tex_h=270):
         (20, -70), (70, -68), (120, -67), (165, -71), (180, -71), (180, -90), (-180, -90)
     ])
 
-    # Create coastal bathymetry halo before fBm
     coast_blur = land_img.filter(ImageFilter.GaussianBlur(radius=3.5)).load()
     land_blur = land_img.filter(ImageFilter.GaussianBlur(radius=1.1)).load()
 
-    # Fast deterministic multi-octave value noise (tileable horizontally)
     def hash2(ix, iy):
         n = (ix * 374761393 + iy * 668265263) ^ 0x5BF03635
         n = (n ^ (n >> 13)) * 1274126177
@@ -187,7 +169,6 @@ def build_earth_textures(tex_w=540, tex_h=270):
             amp *= 0.48
         return v
 
-    # Realistic major city light clusters (lon, lat, radius_deg, intensity)
     cities = [
         (-74, 41, 7, 1.0), (-84, 39, 8, 0.85), (-96, 33, 6, 0.75), (-118, 34, 6, 0.9),
         (-99, 19, 5, 0.85), (-46, -23, 5, 0.8), (-58, -34, 4, 0.7),
@@ -199,27 +180,15 @@ def build_earth_textures(tex_w=540, tex_h=270):
         (139, 36, 7, 1.0), (106, -6, 5, 0.75), (151, -33, 4, 0.7),
     ]
 
-    # Major mountain belts for alpine highlights & relief (lon, lat, r_lon, r_lat)
     mountains = [
-        (86, 31, 16, 6),    # Himalayas / Tibet
-        (-70, -18, 5, 22),  # Andes
-        (-112, 44, 8, 14),  # Rockies
-        (10, 46, 8, 3),     # Alps
-        (44, 42, 6, 3),     # Caucasus
+        (86, 31, 16, 6), (-70, -18, 5, 22), (-112, 44, 8, 14), (10, 46, 8, 3), (44, 42, 6, 3),
     ]
 
-    day_tex = []
-    elev_tex = []
-    cloud_tex = []
-    city_tex = []
-
+    day_tex, elev_tex, cloud_tex, city_tex = [], [], [], []
     for y in range(tex_h):
         lat = 90.0 - (y + 0.5) / tex_h * 180.0
         abs_lat = abs(lat)
-        row_day = []
-        row_elev = []
-        row_cld = []
-        row_city = []
+        row_day, row_elev, row_cld, row_city = [], [], [], []
         for x in range(tex_w):
             lon = (x + 0.5) / tex_w * 360.0 - 180.0
             n_f = fbm(x / 27.0, y / 27.0, 20)
@@ -227,7 +196,6 @@ def build_earth_textures(tex_w=540, tex_h=270):
             coast_val = land_blur[x, y] + (n_f - 0.5) * 66.0 + (n_fine - 0.5) * 18.0
             is_land = coast_val > 124.0
 
-            # Elevation for bump shading
             elev = 0.0
             if is_land:
                 elev = max(0.0, min(1.0, (coast_val - 124.0) / 130.0)) * (0.4 + 0.6 * n_f)
@@ -236,53 +204,40 @@ def build_earth_textures(tex_w=540, tex_h=270):
                     if d2 < 1.0:
                         elev = min(1.4, elev + (1.0 - d2) * (0.55 + 0.45 * n_fine))
 
-            # Color synthesis (NASA Blue Marble inspired)
             if abs_lat > 78.0 + (n_f - 0.5) * 8.0 or (is_land and abs_lat > 70.0 and -60 <= lon <= -18):
-                # Polar / Greenland ice sheets
                 ice = 222 + int(n_fine * 26)
                 col = (ice - 6, ice, min(255, ice + 8))
             elif is_land:
-                # Rainforest near equator (Amazon, Congo, Indonesia)
                 tropical = math.exp(-(abs_lat / 13.0) ** 2)
-                # Smooth Gaussian desert zones (zero hard rectangle edges!)
                 n_lat = lat + (n_f - 0.5) * 7.5
                 n_lon = lon + (n_fine - 0.5) * 6.0
                 desert = math.exp(-((abs(n_lat) - 24.0) / 9.5) ** 2) * (0.35 + 0.55 * n_f)
-                # Sahara + Arabia
                 sahara = math.exp(-((n_lat - 23.5) / 7.5) ** 2 - ((n_lon - 20.0) / 34.0) ** 2)
-                # Central Asia / Gobi
                 gobi = math.exp(-((n_lat - 41.0) / 5.5) ** 2 - ((n_lon - 78.0) / 22.0) ** 2)
-                # Australian Outback
                 outback = math.exp(-((n_lat + 24.5) / 6.0) ** 2 - ((n_lon - 130.0) / 14.0) ** 2)
-                # SW North America
                 sw_us = math.exp(-((n_lat - 31.0) / 6.0) ** 2 - ((n_lon + 111.0) / 9.0) ** 2)
                 desert = min(1.0, desert + 0.85 * sahara + 0.55 * gobi + 0.72 * outback + 0.50 * sw_us)
 
-                # Temperate vegetation base
                 r = 38 * (1 - tropical) + 22 * tropical
                 g = 94 * (1 - tropical) + 74 * tropical
                 b = 46 * (1 - tropical) + 36 * tropical
 
-                # Mix desert sand/ochre
                 r = r * (1 - desert) + 194 * desert
                 g = g * (1 - desert) + 166 * desert
                 b = b * (1 - desert) + 116 * desert
 
-                # High-latitude boreal/tundra shift
                 if abs_lat > 56:
                     tund = min(1.0, (abs_lat - 56.0) / 18.0)
                     r = r * (1 - tund * 0.45) + 128 * tund * 0.45
                     g = g * (1 - tund * 0.45) + 132 * tund * 0.45
                     b = b * (1 - tund * 0.45) + 122 * tund * 0.45
 
-                # Snow-capped high mountains
                 if elev > 0.88:
                     sn = min(1.0, (elev - 0.88) / 0.35)
                     r = r * (1 - sn) + 232 * sn
                     g = g * (1 - sn) + 238 * sn
                     b = b * (1 - sn) + 244 * sn
 
-                # Micro texture variation
                 mv = (n_fine - 0.5) * 26.0
                 col = (
                     max(0, min(255, int(r + mv))),
@@ -290,7 +245,6 @@ def build_earth_textures(tex_w=540, tex_h=270):
                     max(0, min(255, int(b + mv * 0.7))),
                 )
             else:
-                # Deep sapphire ocean + realistic turquoise continental shelves
                 shelf = max(0.0, min(1.0, (coast_blur[x, y] / 145.0))) ** 1.6
                 depth_var = (n_f - 0.5) * 14.0
                 r = int(6 + 22 * shelf + depth_var * 0.3)
@@ -298,16 +252,12 @@ def build_earth_textures(tex_w=540, tex_h=270):
                 b = int(84 + 98 * shelf + depth_var)
                 col = (max(0, min(255, r)), max(0, min(255, g)), max(0, min(255, b)))
 
-            # Realistic swirling weather clouds (ITCZ + mid-latitude cyclones)
             warp_x = x / 30.0 + math.sin(lat * 0.11) * 1.6 + (n_f - 0.5) * 1.3
             warp_y = y / 18.0 + math.cos(lon * 0.06) * 0.8
             c_base = fbm(warp_x, warp_y, 18)
-            # Slightly denser clouds in equatorial & 45-60 deg storm tracks
             lat_band = 0.08 * math.exp(-(abs_lat / 10.0) ** 2) + 0.07 * math.exp(-((abs_lat - 50.0) / 12.0) ** 2)
-            cld = max(0.0, (c_base + lat_band - 0.58) * 3.1)
-            cld = min(0.90, cld)
+            cld = min(0.90, max(0.0, (c_base + lat_band - 0.58) * 3.1))
 
-            # Night city lights
             clight = 0.0
             if is_land and abs_lat < 66:
                 for clon, clat, crad, cint in cities:
@@ -329,19 +279,17 @@ def build_earth_textures(tex_w=540, tex_h=270):
     return day_tex, elev_tex, cloud_tex, city_tex, tex_w, tex_h
 
 
-def generate_earth_frames(num_frames=36, frame_size=256):
-    """Render 36 seamless photorealistic rotating Earth frames (r=106px) + 3D shaded crescent Moon."""
+def generate_earth_frames(num_frames=48, frame_size=320):
+    """Render 48 seamless photorealistic rotating Earth frames (r=125px) + large realistic 3D Moon."""
     day_tex, elev_tex, cloud_tex, city_tex, tex_w, tex_h = build_earth_textures()
 
     cx = cy = frame_size / 2.0
-    r_earth = 104.0  # 208px Earth diameter + 24px atmospheric glow & orbiting moon margin!
+    r_earth = 125.0  # 250px diameter! Fits cleanly between y=108 (clock) and y=374 (bottom HUD)
 
-    # Sun direction (dramatic upper-left 3/4 space lighting)
     lx, ly, lz = -0.62, -0.26, 0.74
     ln = math.sqrt(lx * lx + ly * ly + lz * lz)
     lx, ly, lz = lx / ln, ly / ln, lz / ln
 
-    # Half-vector for ocean specular highlight
     hx, hy, hz = lx, ly, lz + 1.0
     hn = math.sqrt(hx * hx + hy * hy + hz * hz)
     hx, hy, hz = hx / hn, hy / hn, hz / hn
@@ -366,22 +314,25 @@ def generate_earth_frames(num_frames=36, frame_size=256):
                 spec = max(0.0, dx * hx + dy * hy + nz * hz) ** 34
                 rim = (1.0 - nz) ** 2.8
                 dist = math.sqrt(r2)
-                edge_a = 1.0 if dist < 0.98 else max(0.0, (1.0 - dist) / 0.02)
+                edge_a = 1.0 if dist < 0.984 else max(0.0, (1.0 - dist) / 0.016)
                 sphere_pixels.append((px, py, lat, lon0, ndotl, spec, rim, edge_a))
-            elif r2 <= 1.21 * 1.21:
+            elif r2 <= 1.15 * 1.15:
                 dist = math.sqrt(r2)
-                t = max(0.0, 1.0 - (dist - 1.0) / 0.21)
-                sun_bias = 0.28 + 0.72 * max(0.0, (dx * lx + dy * ly) * 0.85 + 0.45)
-                a = int(165 * (t ** 2.6) * sun_bias)
+                t = max(0.0, 1.0 - (dist - 1.0) / 0.15)
+                sun_bias = 0.25 + 0.75 * max(0.0, (dx * lx + dy * ly) * 0.85 + 0.45)
+                a = int(155 * (t ** 2.5) * sun_bias)
                 if a > 2:
                     glow_pixels.append((px, py, a))
 
-    def draw_shaded_moon(img, mx, my, mr):
-        """Draw a tiny realistic 3D-shaded crescent Moon with craters."""
+    def draw_realistic_moon(img, mx, my, mr):
+        """Draw a proportionally larger, realistic 3D-shaded Moon with lunar maria & craters."""
         ov = Image.new("RGBA", (frame_size, frame_size), TRANSPARENT)
         op = ov.load()
-        x0, x1 = max(0, int(mx - mr - 3)), min(frame_size - 1, int(mx + mr + 3))
-        y0, y1 = max(0, int(my - mr - 3)), min(frame_size - 1, int(my + mr + 3))
+        x0, x1 = max(0, int(mx - mr - 5)), min(frame_size - 1, int(mx + mr + 5))
+        y0, y1 = max(0, int(my - mr - 5)), min(frame_size - 1, int(my + mr + 5))
+        # Subtle lunar maria patches (dark basalt plains)
+        maria = [(-0.28, -0.18, 0.34), (0.18, -0.05, 0.28), (-0.05, 0.28, 0.24), (0.32, 0.22, 0.20)]
+        craters = [(-0.42, 0.30, 0.14), (0.05, -0.45, 0.12), (0.38, -0.32, 0.11), (-0.15, 0.05, 0.10)]
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
                 dx = (x - mx) / mr
@@ -389,13 +340,28 @@ def generate_earth_frames(num_frames=36, frame_size=256):
                 d2 = dx * dx + dy * dy
                 if d2 <= 1.0:
                     nz = math.sqrt(1.0 - d2)
-                    nl = max(0.08, dx * lx + dy * ly + nz * lz)
-                    crater = 0.88 + 0.12 * math.sin(dx * 5.0 + dy * 4.0)
-                    v = int(238 * nl * crater)
-                    op[x, y] = (v, v, min(255, int(v * 1.04)), 255)
-                elif d2 <= 1.6 * 1.6:
-                    t = 1.0 - (math.sqrt(d2) - 1.0) / 0.6
-                    op[x, y] = (140, 215, 255, int(45 * t * t))
+                    nl = dx * lx + dy * ly + nz * lz
+                    shade = 0.08 + 0.92 * max(0.0, nl) ** 0.88
+                    # Lunar regolith albedo (bright highlands vs darker maria)
+                    albedo = 0.88
+                    for mcx, mcy, mrad in maria:
+                        md2 = ((dx - mcx) / mrad) ** 2 + ((dy - mcy) / mrad) ** 2
+                        if md2 < 1.0:
+                            albedo -= 0.26 * (1.0 - md2)
+                    for ccx, ccy, crad in craters:
+                        cd = math.hypot(dx - ccx, dy - ccy) / crad
+                        if cd < 1.0:
+                            albedo -= 0.12 * (1.0 - cd)
+                        elif cd < 1.35:
+                            albedo += 0.08 * (1.35 - cd) / 0.35
+                    # Fine lunar surface texture
+                    tex = 0.94 + 0.06 * math.sin(dx * 11.0 + dy * 9.0) * math.cos(dx * 7.0 - dy * 13.0)
+                    v = max(0, min(255, int(248 * shade * albedo * tex)))
+                    edge = 1.0 if d2 < 0.90 else max(0.0, (1.0 - math.sqrt(d2)) / 0.055)
+                    op[x, y] = (v, v, min(255, int(v * 1.03)), int(255 * min(1.0, edge)))
+                elif d2 <= 1.45 * 1.45:
+                    t = 1.0 - (math.sqrt(d2) - 1.0) / 0.45
+                    op[x, y] = (170, 220, 255, int(38 * t * t))
         return Image.alpha_composite(img, ov)
 
     frames = []
@@ -404,21 +370,21 @@ def generate_earth_frames(num_frames=36, frame_size=256):
         img = Image.new("RGBA", (frame_size, frame_size), TRANSPARENT)
         pix = img.load()
 
-        # Outer Rayleigh atmospheric blue halo
         for px, py, a in glow_pixels:
             pix[px, py] = (46, 184, 255, a)
 
-        # Orbiting 3D Moon position
+        # Orbiting 3D Moon position (tilted ellipse r_x=143, stays cleanly inside 320x320)
         moon_ang = (f / num_frames) * 2.0 * math.pi
-        mx = cx + 118.0 * math.cos(moon_ang)
-        my = cy + 38.0 * math.sin(moon_ang) * math.cos(0.32) - 24.0 * math.cos(moon_ang) * 0.24
+        mx = cx + 143.0 * math.cos(moon_ang)
+        my = cy + 44.0 * math.sin(moon_ang) * math.cos(0.30) - 28.0 * math.cos(moon_ang) * 0.24
         moon_front = math.sin(moon_ang) > 0
+        # Subtle perspective scaling as Moon passes behind vs in front of Earth
+        moon_r = 10.5 + 3.0 * (0.5 + 0.5 * math.sin(moon_ang))
 
         if not moon_front:
-            img = draw_shaded_moon(img, mx, my, 4.4)
+            img = draw_realistic_moon(img, mx, my, moon_r)
             pix = img.load()
 
-        # Render Earth surface + bump relief + cloud shadows + terminator + city lights
         for px, py, lat, lon0, ndotl, spec, rim, edge_a in sphere_pixels:
             lon = lon0 - rot_lon
             u = ((lon / (2.0 * math.pi)) % 1.0) * tex_w
@@ -430,29 +396,24 @@ def generate_earth_frames(num_frames=36, frame_size=256):
             cld = cloud_tex[ty][tx]
             clight = city_tex[ty][tx]
 
-            # Mountain relief bump shading
             el_l = elev_tex[ty][(tx - 1) % tex_w]
             el_r = elev_tex[ty][(tx + 1) % tex_w]
             el_u = elev_tex[max(0, ty - 1)][tx]
             el_d = elev_tex[min(tex_h - 1, ty + 1)][tx]
-            bump = (el_l - el_r) * 0.42 + (el_u - el_d) * 0.24
+            bump = (el_l - el_r) * 0.44 + (el_u - el_d) * 0.26
 
-            # Cloud drop shadow (sample cloud slightly toward sun)
             sx = (tx - 2) % tex_w
             sy = max(0, ty - 1)
             cld_shadow = cloud_tex[sy][sx] * 0.42 if ndotl > 0.05 else 0.0
 
-            # Apply cloud shadow to surface before compositing clouds
             sr = dr * (1.0 - cld_shadow)
             sg = dg * (1.0 - cld_shadow)
             sb = db * (1.0 - cld_shadow)
 
-            # Composite bright white clouds
             cr = sr * (1.0 - cld) + 248 * cld
             cg = sg * (1.0 - cld) + 252 * cld
             cb = sb * (1.0 - cld) + 255 * cld
 
-            # Smooth physical day/night terminator + bump modulation
             ndotl_b = ndotl + bump * (1.0 - cld)
             day_k = max(0.0, min(1.0, (ndotl_b + 0.12) / 0.30))
             diffuse = 0.05 + 0.95 * max(0.0, ndotl_b) * day_k
@@ -461,18 +422,15 @@ def generate_earth_frames(num_frames=36, frame_size=256):
             g = cg * diffuse
             b = cb * diffuse
 
-            # Subtle golden-amber twilight band right along the terminator!
             twilight = math.exp(-((ndotl + 0.01) / 0.09) ** 2)
             r += 42 * twilight * (0.4 + 0.6 * cld)
             g += 16 * twilight * (0.4 + 0.6 * cld)
 
-            # Ocean specular sun glint on sunlit water
             if db > dg + 22 and cld < 0.35 and ndotl > 0.22:
                 r += 110 * spec
                 g += 145 * spec
                 b += 175 * spec
 
-            # Warm golden city lights on night side
             night_k = max(0.0, 1.0 - day_k * 1.45)
             if clight > 0.04 and night_k > 0.08:
                 gl = clight * night_k * (1.0 - cld * 0.72)
@@ -480,7 +438,6 @@ def generate_earth_frames(num_frames=36, frame_size=256):
                 g += 192 * gl
                 b += 84 * gl
 
-            # Inner Rayleigh atmospheric blue Fresnel limb glow
             rim_sun = 0.18 + 0.82 * day_k
             r += 42 * rim * rim_sun
             g += 188 * rim * rim_sun
@@ -494,9 +451,9 @@ def generate_earth_frames(num_frames=36, frame_size=256):
             )
 
         if moon_front:
-            img = draw_shaded_moon(img, mx, my, 5.4)
+            img = draw_realistic_moon(img, mx, my, moon_r)
 
-        img.save(os.path.join(ANIM_DIR, f"earth_{f}.png"), "PNG")
+        img.save(os.path.join(ANIM_DIR, f"earth_{f}.png"), "PNG", optimize=True)
         frames.append(img)
 
     return frames
@@ -508,26 +465,24 @@ def generate_background():
     cx = cy = size // 2
     img = Image.new("RGBA", (size, size), BLACK)
 
-    # Subtle cosmic blue nebula glow behind larger Earth
     halo = Image.new("RGBA", (480, 480), TRANSPARENT)
     hp = halo.load()
     for y in range(480):
         for x in range(480):
             d = math.hypot(x - 240, y - 240)
-            if d < 195:
-                t = max(0.0, 1.0 - d / 195.0)
-                a = int(58 * (t ** 2.3))
+            if d < 205:
+                t = max(0.0, 1.0 - d / 205.0)
+                a = int(54 * (t ** 2.4))
                 if a > 0:
                     hp[x, y] = (14, 76, 148, a)
     img = Image.alpha_composite(img, halo.resize((size, size), Image.Resampling.BILINEAR))
 
-    # Rich multi-color deep space starfield (outside Earth radius 108px)
-    rng = random.Random(202612219)
+    rng = random.Random(20261224)
     star_ov = Image.new("RGBA", (size, size), TRANSPARENT)
     sd = ImageDraw.Draw(star_ov)
-    for _ in range(160):
+    for _ in range(165):
         ang = rng.uniform(0, 2 * math.pi)
-        rad = rng.uniform(118 * SS, 226 * SS)
+        rad = rng.uniform(134 * SS, 226 * SS)
         sx = cx + rad * math.cos(ang)
         sy = cy + rad * math.sin(ang)
         sr = rng.choice([0.65, 0.85, 1.05, 1.35, 1.75]) * SS
@@ -539,28 +494,26 @@ def generate_background():
         ])
         sd.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=tint)
 
-    # Subtle tilted orbital trajectory ring around Earth (r_x=122)
+    # Subtle tilted orbital trajectory ring matching Moon orbit (rx=143)
     orb_pts = []
     for deg in range(0, 361, 4):
         rad = math.radians(deg)
-        ox = cx + 122 * SS * math.cos(rad)
-        oy = cy + 40 * SS * math.sin(rad) * math.cos(0.32) - 25 * SS * math.cos(rad) * 0.24
+        ox = cx + 143 * SS * math.cos(rad)
+        oy = cy + 44 * SS * math.sin(rad) * math.cos(0.30) - 28 * SS * math.cos(rad) * 0.24
         orb_pts.append((ox, oy))
-    sd.line(orb_pts, fill=(68, 224, 255, 52), width=int(1.1 * SS))
+    sd.line(orb_pts, fill=(68, 224, 255, 50), width=int(1.1 * SS))
 
     img = Image.alpha_composite(img, star_ov)
     draw = ImageDraw.Draw(img)
 
-    # Outer bezel ring & dual orbital progress tracks
     r_bezel = 234 * SS
     draw.ellipse([cx - r_bezel, cy - r_bezel, cx + r_bezel, cy + r_bezel], outline=(22, 22, 22, 255), width=1 * SS)
 
     r_arc = 226 * SS
     w_arc = 6 * SS
-    draw_rounded_arc(draw, cx, cy, r_arc, w_arc, 216, 324, GRAY_TRACK)
-    draw_rounded_arc(draw, cx, cy, r_arc, w_arc, 36, 144, GRAY_TRACK)
+    draw_rounded_arc(draw, cx, cy, r_arc, w_arc, 218, 322, GRAY_TRACK)
+    draw_rounded_arc(draw, cx, cy, r_arc, w_arc, 38, 142, GRAY_TRACK)
 
-    # Subtle 60-minute precision compass ticks
     r_out = 212 * SS
     for i in range(60):
         rad = math.radians(i * 6 - 90)
@@ -576,46 +529,45 @@ def generate_background():
             width=w,
         )
 
-    # Micro-labels & vertical separators for bottom telemetry bar (y=366..424)
+    # Bottom telemetry micro-labels & vertical separators (y=374..432)
     ov = Image.new("RGBA", (size, size), TRANSPARENT)
     ovd = ImageDraw.Draw(ov)
     lbl_font = ImageFont.truetype(FONT_BOLD, int(10 * SS))
-    for lx, txt in [(152 * SS, "BPM"), (240 * SS, "STEPS"), (328 * SS, "BATT")]:
+    for lx, txt in [(156 * SS, "BPM"), (240 * SS, "STEPS"), (324 * SS, "BATT")]:
         lb = ovd.textbbox((0, 0), txt, font=lbl_font)
         lw = lb[2] - lb[0]
-        ovd.text((lx - lw / 2.0 - lb[0], 418 * SS), txt, font=lbl_font, fill=(108, 108, 108, 255))
+        ovd.text((lx - lw / 2.0 - lb[0], 422 * SS), txt, font=lbl_font, fill=(108, 108, 108, 255))
 
-    for sx in (196 * SS, 284 * SS):
-        for dy in range(370 * SS, 418 * SS):
-            t = (dy - 370 * SS) / (48.0 * SS)
+    for sx in (198 * SS, 282 * SS):
+        for dy in range(376 * SS, 422 * SS):
+            t = (dy - 376 * SS) / (46.0 * SS)
             a = int(55 * (math.sin(t * math.pi) ** 1.4))
             if a > 1:
                 ovd.line([(sx, dy), (sx + SS - 1, dy)], fill=(120, 120, 120, a), width=1)
 
     img = Image.alpha_composite(img, ov)
     out = img.resize((480, 480), Image.Resampling.LANCZOS)
-    out.save(os.path.join(OUT_DIR, "bg.png"), "PNG")
+    out.save(os.path.join(OUT_DIR, "bg.png"), "PNG", optimize=True)
     return out
 
 
 def generate_aod_earth():
-    """Minimalist low-power (<10% OPR) glowing crescent + wireframe Earth for AOD (256x256)."""
-    s = 256
+    """Minimalist low-power (<10% OPR) glowing crescent + wireframe Earth for AOD (320x320, r=123px)."""
+    s = 320
     img = Image.new("RGBA", (s * SS, s * SS), TRANSPARENT)
     d = ImageDraw.Draw(img)
     cx = cy = (s * SS) // 2
-    r = int(102 * SS)
-    # Dim full globe wireframe + brighter sunlit left crescent arc!
+    r = int(123 * SS)
     d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(24, 96, 120, 210), width=int(1.6 * SS))
     d.arc([cx - r, cy - r, cx + r, cy + r], start=115, end=275, fill=(44, 188, 224, 255), width=int(2.6 * SS))
     d.ellipse([cx - r, cy - int(r * 0.26), cx + r, cy + int(r * 0.26)], outline=(20, 78, 98, 175), width=int(1.1 * SS))
     d.ellipse([cx - int(r * 0.42), cy - r, cx + int(r * 0.42), cy + r], outline=(20, 78, 98, 175), width=int(1.1 * SS))
     out = img.resize((s, s), Image.Resampling.LANCZOS)
-    out.save(os.path.join(OUT_DIR, "aod_earth.png"), "PNG")
+    out.save(os.path.join(OUT_DIR, "aod_earth.png"), "PNG", optimize=True)
     return out
 
 
-def render_digit(char, color, glow_color=None, outline_only=False, width=36, height=54, font_size=48):
+def render_digit(char, color, glow_color=None, outline_only=False, width=34, height=52, font_size=46):
     w_ss, h_ss = width * SS, height * SS
     img = Image.new("RGBA", (w_ss, h_ss), TRANSPARENT)
     font = ImageFont.truetype(FONT_BOLD, int(font_size * SS))
@@ -643,7 +595,6 @@ def render_digit(char, color, glow_color=None, outline_only=False, width=36, hei
 
 
 def generate_typography_and_icons():
-    # Sleek Hero Time digits above the larger Earth (y=60, height=54)
     for d in range(10):
         ch = str(d)
         render_digit(ch, WHITE, glow_color=(255, 255, 255, 150)).save(os.path.join(OUT_DIR, f"time_h_{d}.png"), "PNG")
@@ -651,19 +602,18 @@ def generate_typography_and_icons():
         render_digit(ch, GRAY_AOD, outline_only=True).save(os.path.join(OUT_DIR, f"aod_h_{d}.png"), "PNG")
         render_digit(ch, SPACE_CYAN_AOD, outline_only=True).save(os.path.join(OUT_DIR, f"aod_m_{d}.png"), "PNG")
 
-    # Colon (16x54)
-    cw, ch_h = 16, 54
+    cw, ch_h = 16, 52
     c_img = Image.new("RGBA", (cw * SS, ch_h * SS), TRANSPARENT)
     cd = ImageDraw.Draw(c_img)
     cx = (cw * SS) // 2
     rd = int(3.2 * SS)
-    for dy in (17 * SS, 37 * SS):
+    for dy in (16 * SS, 36 * SS):
         cd.ellipse([cx - rd, dy - rd, cx + rd, dy + rd], fill=SPACE_CYAN)
     c_img.resize((cw, ch_h), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, "time_colon.png"), "PNG")
 
     ac_img = Image.new("RGBA", (cw * SS, ch_h * SS), TRANSPARENT)
     acd = ImageDraw.Draw(ac_img)
-    for dy in (17 * SS, 37 * SS):
+    for dy in (16 * SS, 36 * SS):
         acd.ellipse([cx - rd, dy - rd, cx + rd, dy + rd], outline=SPACE_CYAN_AOD, width=int(1.4 * SS))
     ac_img.resize((cw, ch_h), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, "aod_colon.png"), "PNG")
 
@@ -685,23 +635,21 @@ def generate_typography_and_icons():
     small_glyph("%", GRAY_AOD, w=14, h=18, fs=15, fp=FONT_REG).save(os.path.join(OUT_DIR, "sym_aod_pct.png"), "PNG")
     small_glyph(".", GRAY_AOD, w=6, h=18, fs=15, fp=FONT_REG).save(os.path.join(OUT_DIR, "sym_aod_dot.png"), "PNG")
 
-    # Weekdays
     for idx, label in enumerate(["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]):
-        w, h = 52, 20
+        w, h = 50, 20
         im = Image.new("RGBA", (w * SS, h * SS), TRANSPARENT)
         dr = ImageDraw.Draw(im)
-        fnt = ImageFont.truetype(FONT_BOLD, int(16 * SS))
+        fnt = ImageFont.truetype(FONT_BOLD, int(15 * SS))
         bb = dr.textbbox((0, 0), label, font=fnt)
         tw, th = bb[2] - bb[0], bb[3] - bb[1]
         dr.text(((w * SS - tw) / 2.0 - bb[0], (h * SS - th) / 2.0 - bb[1]), label, font=fnt, fill=SPACE_CYAN)
         im.resize((w, h), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, f"week_{idx}.png"), "PNG")
 
-    # Icons (22x22)
-    def nc(s=22):
+    def nc(s=20):
         im = Image.new("RGBA", (s * SS, s * SS), TRANSPARENT)
         return im, ImageDraw.Draw(im), s * SS
 
-    im, d, S = nc(22)
+    im, d, S = nc(20)
     pts = []
     for t_deg in range(0, 360, 4):
         t = math.radians(t_deg)
@@ -709,23 +657,22 @@ def generate_typography_and_icons():
         y = -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))
         pts.append((S / 2 + x * (S / 42.0), S / 2 + y * (S / 42.0) - S * 0.03))
     d.polygon(pts, fill=HEART_CORAL)
-    im.resize((22, 22), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, "icon_hr.png"), "PNG")
+    im.resize((20, 20), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, "icon_hr.png"), "PNG")
 
-    im, d, S = nc(22)
+    im, d, S = nc(20)
     d.ellipse([S * 0.18, S * 0.14, S * 0.44, S * 0.50], fill=SPACE_CYAN)
     d.ellipse([S * 0.22, S * 0.56, S * 0.42, S * 0.74], fill=SPACE_CYAN)
     d.ellipse([S * 0.56, S * 0.28, S * 0.82, S * 0.64], fill=SPACE_CYAN)
     d.ellipse([S * 0.58, S * 0.70, S * 0.78, S * 0.88], fill=SPACE_CYAN)
-    im.resize((22, 22), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, "icon_steps.png"), "PNG")
+    im.resize((20, 20), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, "icon_steps.png"), "PNG")
 
-    im, d, S = nc(22)
+    im, d, S = nc(20)
     d.polygon([(S * 0.56, S * 0.10), (S * 0.24, S * 0.54), (S * 0.48, S * 0.54),
                (S * 0.42, S * 0.90), (S * 0.76, S * 0.44), (S * 0.52, S * 0.44)], fill=ORBIT_GREEN)
-    im.resize((22, 22), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, "icon_batt.png"), "PNG")
+    im.resize((20, 20), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, "icon_batt.png"), "PNG")
 
-    # Weather icons (29 states, 24x24)
     for code in range(29):
-        im, d, S = nc(24)
+        im, d, S = nc(22)
         if code in (0, 26):
             r = S * 0.20
             d.ellipse([S * 0.5 - r, S * 0.5 - r, S * 0.5 + r, S * 0.5 + r], outline=SPACE_CYAN, width=int(2 * SS))
@@ -750,7 +697,7 @@ def generate_typography_and_icons():
             d.ellipse([S * 0.18, S * 0.36, S * 0.50, S * 0.66], fill=(210, 210, 210, 255))
             d.ellipse([S * 0.34, S * 0.24, S * 0.70, S * 0.60], fill=(210, 210, 210, 255))
             d.ellipse([S * 0.54, S * 0.38, S * 0.82, S * 0.66], fill=(210, 210, 210, 255))
-        im.resize((24, 24), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, f"weather_{code}.png"), "PNG")
+        im.resize((22, 22), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, f"weather_{code}.png"), "PNG")
 
 
 def composite_previews(bg_img, earth_frames, aod_earth):
@@ -758,80 +705,80 @@ def composite_previews(bg_img, earth_frames, aod_earth):
     ov = Image.new("RGBA", (480 * SS, 480 * SS), TRANSPARENT)
     od = ImageDraw.Draw(ov)
     cx = cy = 240 * SS
-    draw_rounded_arc(od, cx, cy, 226 * SS, 6 * SS, 216, 216 + int(108 * 0.86), ORBIT_GREEN)
-    draw_rounded_arc(od, cx, cy, 226 * SS, 6 * SS, 144 - int(108 * 0.84), 144, SPACE_CYAN)
+    draw_rounded_arc(od, cx, cy, 226 * SS, 6 * SS, 218, 218 + int(104 * 0.86), ORBIT_GREEN)
+    draw_rounded_arc(od, cx, cy, 226 * SS, 6 * SS, 142 - int(104 * 0.84), 142, SPACE_CYAN)
     p = Image.alpha_composite(p, ov.resize((480, 480), Image.Resampling.LANCZOS))
 
     def paste(name, x, y):
         im = Image.open(os.path.join(OUT_DIR, name)).convert("RGBA")
         p.alpha_composite(im, (int(x), int(y)))
 
-    # Massive Realistic Rotating Earth at exact center (240, 240 -> x=112, y=112)
-    # Frame 18 shows Europe, Africa, Mediterranean, Armenia, South America & 3D Moon!
-    p.alpha_composite(earth_frames[18], (112, 112))
+    # Massive 320x320 Earth sprite centered at (240, 240 -> x=80, y=80)
+    # Frame 24 shows Europe, Africa, Mediterranean, Armenia, Atlantic & larger 3D Moon on the left!
+    p.alpha_composite(earth_frames[24], (80, 80))
 
-    # Top row: MON 21·12  ☀ 22°
-    paste("week_0.png", 144, 36)
-    paste("num_w_2.png", 200, 36)
-    paste("num_w_1.png", 213, 36)
-    paste("sym_w_dot.png", 226, 36)
-    paste("num_w_1.png", 232, 36)
-    paste("num_w_2.png", 245, 36)
-    paste("weather_0.png", 268, 34)
-    paste("num_w_2.png", 296, 36)
-    paste("num_w_2.png", 309, 36)
-    paste("sym_w_deg.png", 322, 36)
+    # Top row: THU 24·12  ☀ 22° (y=32)
+    paste("week_3.png", 148, 32)
+    paste("num_w_2.png", 202, 32)
+    paste("num_w_4.png", 215, 32)
+    paste("sym_w_dot.png", 228, 32)
+    paste("num_w_1.png", 234, 32)
+    paste("num_w_2.png", 247, 32)
+    paste("weather_0.png", 268, 31)
+    paste("num_w_2.png", 294, 32)
+    paste("num_w_2.png", 307, 32)
+    paste("sym_w_deg.png", 320, 32)
 
-    # Hero Time (10:08) floating cleanly above Earth's northern glow
-    paste("time_h_1.png", 158, 60)
-    paste("time_h_0.png", 194, 60)
-    paste("time_colon.png", 232, 60)
-    paste("time_m_0.png", 250, 60)
-    paste("time_m_8.png", 286, 60)
+    # Hero Time (10:08) cleanly above Earth (y=56..108, Earth top edge at y=115)
+    paste("time_h_1.png", 162, 56)
+    paste("time_h_0.png", 196, 56)
+    paste("time_colon.png", 232, 56)
+    paste("time_m_0.png", 250, 56)
+    paste("time_m_8.png", 284, 56)
 
-    # Bottom Telemetry Bar (HR, Steps, Battery)
-    paste("icon_hr.png", 141, 366)
-    paste("num_w_7.png", 139, 392)
-    paste("num_w_2.png", 152, 392)
+    # Bottom Telemetry Bar cleanly below Earth (Earth bottom edge at y=365, icons at y=374)
+    paste("icon_hr.png", 146, 374)
+    paste("num_w_7.png", 143, 398)
+    paste("num_w_2.png", 156, 398)
 
-    paste("icon_steps.png", 229, 366)
-    paste("num_w_8.png", 214, 392)
-    paste("num_w_4.png", 227, 392)
-    paste("num_w_5.png", 240, 392)
-    paste("num_w_0.png", 253, 392)
+    paste("icon_steps.png", 230, 374)
+    paste("num_w_8.png", 214, 398)
+    paste("num_w_4.png", 227, 398)
+    paste("num_w_5.png", 240, 398)
+    paste("num_w_0.png", 253, 398)
 
-    paste("icon_batt.png", 317, 366)
-    paste("num_w_8.png", 308, 392)
-    paste("num_w_6.png", 321, 392)
-    paste("sym_w_pct.png", 334, 392)
+    paste("icon_batt.png", 314, 374)
+    paste("num_w_8.png", 304, 398)
+    paste("num_w_6.png", 317, 398)
+    paste("sym_w_pct.png", 330, 398)
 
     p.save(os.path.join(PREVIEW_DIR, "preview_normal.png"), "PNG")
     p.resize((324, 324), Image.Resampling.LANCZOS).save(os.path.join(OUT_DIR, "icon.png"), "PNG")
 
     # AOD Preview
     aod = Image.new("RGBA", (480, 480), BLACK)
-    aod.alpha_composite(aod_earth, (112, 112))
+    aod.alpha_composite(aod_earth, (80, 80))
     def pa(name, x, y):
         aod.alpha_composite(Image.open(os.path.join(OUT_DIR, name)).convert("RGBA"), (int(x), int(y)))
-    pa("aod_h_1.png", 158, 60)
-    pa("aod_h_0.png", 194, 60)
-    pa("aod_colon.png", 232, 60)
-    pa("aod_m_0.png", 250, 60)
-    pa("aod_m_8.png", 286, 60)
-    pa("num_aod_2.png", 212, 378)
-    pa("num_aod_1.png", 224, 378)
-    pa("sym_aod_dot.png", 236, 378)
-    pa("num_aod_1.png", 242, 378)
-    pa("num_aod_2.png", 254, 378)
-    pa("num_aod_8.png", 221, 404)
-    pa("num_aod_6.png", 233, 404)
-    pa("sym_aod_pct.png", 245, 404)
+    pa("aod_h_1.png", 162, 56)
+    pa("aod_h_0.png", 196, 56)
+    pa("aod_colon.png", 232, 56)
+    pa("aod_m_0.png", 250, 56)
+    pa("aod_m_8.png", 284, 56)
+    pa("num_aod_2.png", 212, 384)
+    pa("num_aod_4.png", 224, 384)
+    pa("sym_aod_dot.png", 236, 384)
+    pa("num_aod_1.png", 242, 384)
+    pa("num_aod_2.png", 254, 384)
+    pa("num_aod_8.png", 221, 408)
+    pa("num_aod_6.png", 233, 408)
+    pa("sym_aod_pct.png", 245, 408)
     aod.save(os.path.join(PREVIEW_DIR, "preview_aod.png"), "PNG")
 
 
 if __name__ == "__main__":
-    print("Rendering 36 photorealistic 256x256 rotating Earth frames...")
-    frames = generate_earth_frames(num_frames=36, frame_size=256)
+    print("Rendering 48 photorealistic 320x320 rotating Earth + larger 3D Moon frames...")
+    frames = generate_earth_frames(num_frames=48, frame_size=320)
     print("Rendering deep space AMOLED background...")
     bg = generate_background()
     aod_e = generate_aod_earth()
@@ -839,4 +786,4 @@ if __name__ == "__main__":
     generate_typography_and_icons()
     print("Compositing previews...")
     composite_previews(bg, frames, aod_e)
-    print("Done! All Terra Orbit v2.0 assets generated.")
+    print("Done! All Terra Orbit v3.0 assets generated.")

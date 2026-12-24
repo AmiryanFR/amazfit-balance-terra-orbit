@@ -5,8 +5,8 @@
     "appName": "Terra Orbit",
     "appType": "watchface",
     "version": {
-      "code": 2,
-      "name": "2.0.0"
+      "code": 3,
+      "name": "3.0.0"
     },
     "icon": "icon.png",
     "vender": "Amazfit Balance Custom",
